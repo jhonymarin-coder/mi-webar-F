@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baby Yoda AR - Ultra Estable</title>
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+            font-family: Arial, sans-serif;
+        }
+        .ar-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            color: #FFE81F;
+            padding: 10px;
+            text-align: center;
+            z-index: 1000;
+            border-bottom: 3px solid #FFE81F;
+        }
+        .stability-tips {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 8px;
+            border-radius: 8px;
+            width: 95%;
+            max-width: 280px;
+            font-size: 0.75rem;
+        }
+        .stability-indicator {
+            position: absolute;
+            top: 60px;
+            right: 10px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: red;
+            transition: background 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="ar-header">
+        <h2 style="margin: 0; font-size: 1.1rem;">👶 BABY YODA - MÁXIMA ESTABILIDAD</h2>
+    </div>
+
+    <div class="stability-indicator" id="stabilityIndicator"></div>
+
+    <div class="stability-tips">
+        ⚡ <strong>Consejos:</strong> 40cm distancia • Buena luz • Movimientos lentos
+    </div>
+
+    <!-- ESCENA AR CON ESTABILIDAD EXTREMA -->
+    <a-scene 
+        embedded 
+        vr-mode-ui="enabled: false"
+        renderer="colorManagement: true;"
+        arjs="sourceType: webcam; 
+               debugUIEnabled: false;
+               detectionMode: mono;
+               maxDetectionRate: 60;
+               canvasWidth: 1280;
+               canvasHeight: 720;
+               facingMode: environment;"
+    >
+        <!-- MARCADOR HIRO CON ESTABILIDAD MEJORADA -->
+        <a-marker 
+            type="pattern" 
+            preset="hiro"
+            smooth="true"
+            smoothCount="15"           <!-- Máximo suavizado -->
+            smoothTolerance="0.001"    <!-- Ultra preciso -->
+            smoothThreshold="1"        <!-- Máxima estabilidad -->
+            emiteEvents="true"
+            id="marker"
+        >
+            <!-- BABY YODA (¡FINALMENTE!) -->
+            <a-entity
+                gltf-model="https://cdn.glitch.me/0e85ccdd-138a-4c35-b00c-a777e465dabd%2Fgrogu.glb?v=1643933722895"
+                scale="0.15 0.15 0.15"
+                position="0 1 0"
+                rotation="0 180 0"
+                animation="property: rotation; to: 0 360 0; loop: true; dur: 20000; easing: linear"
+                animation__float="property: position; dir: alternate; dur: 3000; loop: true; to: 0 1.3 0; easing: easeInOutSine"
+                id="baby-yoda"
+            ></a-entity>
+            
+            <!-- Luces para mejor tracking -->
+            <a-light type="point" intensity="0.7" color="#4AFF00" position="0 2 2"></a-light>
+            <a-light type="ambient" intensity="0.5" color="#FFFFFF"></a-light>
+        </a-marker>
+
+        <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+        // MÁXIMA ESTABILIDAD Y SEGUIMIENTO
+        document.addEventListener('DOMContentLoaded', function() {
+            const scene = document.querySelector('a-scene');
+            const stabilityIndicator = document.getElementById('stabilityIndicator');
+            let markerStable = false;
+            let stabilityTimeout;
+
+            scene.addEventListener('markerFound', function() {
+                markerStable = true;
+                stabilityIndicator.style.background = '#00FF00';
+                console.log('✅ Marcador estable detectado');
+            });
+            
+            scene.addEventListener('markerLost', function() {
+                markerStable = false;
+                stabilityIndicator.style.background = '#FF0000';
+                
+                clearTimeout(stabilityTimeout);
+                stabilityTimeout = setTimeout(function() {
+                    if (!markerStable) {
+                        console.log('⚠️ Mueve más lentamente el marcador');
+                    }
+                }, 1000);
+            });
+
+            // Prevenir que el celular se duerma
+            if ('wakeLock' in navigator) {
+                navigator.wakeLock.request('screen').catch(() => {});
+            }
+
+            // Optimizar rendimiento
+            window.addEventListener('beforeunload', function() {
+                if ('wakeLock' in navigator) {
+                    navigator.wakeLock.release('screen');
+                }
+            });
+        });
+
+        // Función para reiniciar si se congela
+        function restartAR() {
+            window.location.reload();
+        }
+    </script>
+
+    <!-- Botón de emergencia -->
+    <button onclick="restartAR()" style="position: absolute; top: 50px; left: 10px; background: #FFE81F; color: #000; border: none; padding: 5px 10px; border-radius: 5px; font-size: 0.7rem;">
+        Reiniciar AR
+    </button>
+</body>
+</html>
